@@ -22,5 +22,7 @@
         "asvetliakov.vscode-neovim": 1
     },
     "redhat.telemetry.enabled": true,
-    "chat.viewSessions.orientation": "stacked"
+    "chat.viewSessions.orientation": "stacked",
+    "git.blame.editorDecoration.enabled": false,
+    "git.blame.statusBarItem.enabled": true
 }

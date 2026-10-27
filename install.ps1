@@ -9,7 +9,6 @@ $env:CLICOLOR_FORCE = 1
 ###############################################################################
 
 $Repo = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Tools = Join-Path $HOME "Tools"
 
 ###############################################################################
 # Helpers
@@ -45,27 +44,38 @@ function Install-Gum {
 
     Write-Host "Installing gum..."
 
-    # TODO: Replace the below code once Chocolatey has gum
     try {
 
-        curl.exe -fLo (Join-Path $Tools "gum.zip") `
-            "https://github.com/charmbracelet/gum/releases/download/v2.0.0/gum_2.0.0_Windows_x86_64.zip"
-
-        Expand-Archive (Join-Path $Tools "gum.zip") $Tools
-        Move-Item (Join-Path $Tools "gum_2.0.0_Windows_x86_64") (Join-Path $Tools "gum")
-        Remove-Item (Join-Path $Tools "gum_*")
-        Remove-Item (Join-Path $Tools "gum.*")
-
-	. (Join-Path $Repo "config\powershell\path.ps1")
-
-        Write-Host "Installed gum."
+        choco install gum -y
 
     } catch {
 
-        Write-Host "Failed to get gum zip. Please install manually."
+        Write-Error "Failed to install gum via Chocolatey. Please install manually."
+        throw
 
     }
-    
+
+    # # TODO: Replace the below code once Chocolatey has gum
+    # try {
+
+    #     curl.exe -fLo (Join-Path $Tools "gum.zip") `
+    #         "https://github.com/charmbracelet/gum/releases/download/v2.0.0/gum_2.0.0_Windows_x86_64.zip"
+
+    #     Expand-Archive (Join-Path $Tools "gum.zip") $Tools
+    #     Move-Item (Join-Path $Tools "gum_2.0.0_Windows_x86_64") (Join-Path $Tools "gum")
+    #     Remove-Item (Join-Path $Tools "gum_*")
+    #     Remove-Item (Join-Path $Tools "gum.*")
+
+	# . (Join-Path $Repo "config\powershell\path.ps1")
+
+    #     Write-Host "Installed gum."
+
+    # } catch {
+
+    #     Write-Host "Failed to get gum zip. Please install manually."
+    #     throw
+
+    # }
 }
 
 function Install-Packages {
@@ -77,11 +87,11 @@ function Install-Packages {
     $PackagesToInstall = gum choose --no-limit --header "$Header" --selected "*" $Packages
 
     if ([string]::IsNullOrEmpty(($PackagesToInstall))) {
-        Gum-StyleFade "No packages selected. Skipping installation..."
+        Write-GumStyleFade "No packages selected. Skipping installation..."
         return
     }
 
-    Write-Host "Installing $(Gum-Style "packages")..."
+    Write-Host "Installing $(Write-GumStyle "packages")..."
 
     $PackageFile = Join-Path $Repo "Chocolateyfile-temp"
     Write-Output $PackagesToInstall | Out-File -FilePath $PackageFile
@@ -97,11 +107,11 @@ function Install-Packages {
             if ($Package.StartsWith("#")) { return }
 
             if ($ChocoList -contains $Package) {
-                Gum-StyleFade "$Package already installed. Skipping..."
+                Write-GumStyleFade "$Package already installed. Skipping..."
                 return
             }
 
-            Write-Host "Installing $(Gum-Style "$Package")..."
+            Write-Host "Installing $(Write-GumStyle "$Package")..."
 
             choco install $Package -y
         }
@@ -109,13 +119,13 @@ function Install-Packages {
     Remove-Item $PackageFile
 }
 
-function Welcome-User {
+function Write-WelcomeUser {
 
     gum style --border-foreground 212 --border double --padding "1 6" "Hello $USER!"
     Write-Host ""
 
-    $Header = "Ready to install $(Gum-Style "dotfiles")?"
-    $Choice = $(gum choose "Yes" "No" --header "$HEADER")
+    $Header = "Ready to install $(Write-GumStyle "dotfiles")?"
+    $(gum choose "Yes" "No" --header "$HEADER")
     Write-Host
 
     Write-Host "Doesn't matter... We're going to install $(gum style --italic --foreground 212 anyway!)"
@@ -136,7 +146,7 @@ function Backup {
 
     $Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 
-    Gum-StyleFade "Backing up $Target"
+    Write-GumStyleFade "Backing up $Target"
 
     Move-Item $Target "$Target.backup-$Timestamp"
 }
@@ -165,7 +175,7 @@ function Link {
             $Current = $Item.Target
 
             if ($Current -eq $Source) {
-                Gum-StyleFade "Already linked $Destination"
+                Write-GumStyleFade "Already linked $Destination"
                 return
             }
 
@@ -183,14 +193,14 @@ function Link {
             -Path $Destination `
             -Target $Source | Out-Null
 
-        Write-Host "Linked $(Gum-Style "$Destination")"
+        Write-Host "Linked $(Write-GumStyle "$Destination")"
 
     }
     catch {
 
         Write-Host ""
-        Write-Host "Failed to create symbolic link."
-        Write-Host "Run PowerShell as Administrator or enable Developer Mode."
+        Write-Error "Failed to create symbolic link."
+        Write-Error "Run PowerShell as Administrator or enable Developer Mode."
         throw
     }
 }
@@ -201,7 +211,7 @@ function Install-Manifest {
         [string]$Manifest
     )
 
-    Write-Host "Installing $(Gum-Style $Manifest)..."
+    Write-Host "Installing $(Write-GumStyle $Manifest)..."
 
     Get-Content (Join-Path $Repo "manifest\$Manifest") | ForEach-Object {
 
@@ -230,7 +240,7 @@ function Install-Manifest {
     }
 }
 
-function Append-GitInclude {
+function Add-GitIncludeContent {
 
     $GitConfig = Join-Path $HOME ".gitconfig"
 
@@ -242,7 +252,7 @@ function Append-GitInclude {
 
     if ($null -ne $Content) {
         if ($Content.Contains("# >>> dotfiles install >>>")) {
-            Gum-StyleFade "Git config already appended."
+            Write-GumStyleFade "Git config already appended."
             return
         }
     }
@@ -255,26 +265,26 @@ function Append-GitInclude {
 # <<< dotfiles install <<<
 "@
 
-    Write-Host "$(Gum-Style "Git config") appended."
+    Write-Host "$(Write-GumStyle "Git config") appended."
 }
 
 function Install-StarshipFile {
 
     if (! (Get-Command starship -ErrorAction SilentlyContinue)) {
-        Gum-StyleFade "Starship was not installed. Aborting acquisition of starship file."
+        Write-GumStyleFade "Starship was not installed. Aborting acquisition of starship file."
         return
     }
 
     $StarshipFile = Join-Path $HOME ".config/starship.toml"
 
     if (Test-Path $StarshipFile) {
-        Gum-StyleFade "Starship preset already installed."
+        Write-GumStyleFade "Starship preset already installed."
         return
     }
 
     &starship preset pure-preset -o $StarshipFile
 
-    Write-Host "Installed $(Gum-Style "starship pure preset")."
+    Write-Host "Installed $(Write-GumStyle "starship pure preset")."
 }
 
 function Install-VimPlug {
@@ -282,7 +292,7 @@ function Install-VimPlug {
     $PlugFile = Join-Path $HOME "vimfiles/autoload/plug.vim"
 
     if (Test-Path $PlugFile) {
-        Gum-StyleFade "plug.vim file already installed."
+        Write-GumStyleFade "plug.vim file already installed."
         return
     }
 
@@ -296,16 +306,16 @@ function Install-VimPlug {
         curl.exe -fLo $PlugFile `
             "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim"
 
-        Write-Host "Installed $(Gum-Style "plug.vim file.")"
+        Write-Host "Installed $(Write-GumStyle "plug.vim file.")"
 
     } catch {
 
-        Write-Host "Failed to get plug.vim file. Please install manually."
+        Write-Error "Failed to get plug.vim file. Please install manually."
 
     }
 }
 
-function Gum-Style {
+function Write-GumStyle {
 
     param(
         [string] $Text,
@@ -315,7 +325,7 @@ function Gum-Style {
     gum style --foreground "$([string]::IsNullOrEmpty(($Color)) ? 212 : $Color)" "$Text"
 }
 
-function Gum-StyleFade {
+function Write-GumStyleFade {
     
     param(
         [string] $Text,
@@ -337,7 +347,7 @@ function Main {
     Install-Gum
     Write-Host ""
 
-    Welcome-User
+    Write-WelcomeUser
     Write-Host ""
 
     Install-Packages
@@ -354,12 +364,12 @@ function Main {
     Install-Manifest "windows.manifest"
     Write-Host ""
 
-    Append-GitInclude
+    Add-GitIncludeContent
     Install-StarshipFile
     Install-VimPlug
     Write-Host ""
 
-    Write-Host "We are $(Gum-Style "DONE")!"
+    Write-Host "We are $(Write-GumStyle "DONE")!"
     Write-Host ""
 }
 

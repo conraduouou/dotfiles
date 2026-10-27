@@ -9,22 +9,21 @@ $env:CLICOLOR_FORCE = 1
 ###############################################################################
 
 $Repo = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Tools = Join-Path $HOME "Tools"
 
 ###############################################################################
 # Helpers
 ###############################################################################
 
-function Check-Gum {
+function Test-Gum {
 
     if (-not (Get-Command gum -ErrorAction SilentlyContinue)) {
-        Write-Host "This uninstall script uses $(Gum-Style "gum") to select plugins to remove."
-        Write-Host "Ensure it is installed before using this script."
-        exit
+        Write-Error "This uninstall script uses $(Write-GumStyle "gum") to select plugins to remove."
+        Write-Error "Ensure it is installed before using this script."
+        throw
     }
 }
 
-function Unlink-IfMine {
+function Unlink {
     param(
         [string]$Destination
     )
@@ -37,7 +36,7 @@ function Unlink-IfMine {
 
     # Only remove symbolic links
     if (-not $Item.LinkType) {
-        Gum-StyleFade "Skipped $Destination"
+        Write-GumStyleFade "Skipped $Destination"
         return
     }
 
@@ -45,13 +44,13 @@ function Unlink-IfMine {
     $TargetPath = (Resolve-Path $Item.Target).Path
 
     if (-not $TargetPath.StartsWith($RepoPath, [System.StringComparison]::OrdinalIgnoreCase)) {
-        Gum-StyleFade "Skipped $Destination"
+        Write-GumStyleFade "Skipped $Destination"
         return
     }
 
     Remove-Item $Destination -Force
 
-    Write-Host "Removed $(Gum-Style $Destination)"
+    Write-Host "Removed $(Write-GumStyle $Destination)"
 }
 
 function Uninstall-Manifest {
@@ -80,7 +79,7 @@ function Uninstall-Manifest {
             return
         }
 
-        Unlink-IfMine (Join-Path $HOME $Target)
+        Unlink (Join-Path $HOME $Target)
     }
 }
 
@@ -105,7 +104,7 @@ function Uninstall-Packages {
         return
     }
 
-    Write-Host "Removing $(Gum-Style "packages")..."
+    Write-Host "Removing $(Write-GumStyle "packages")..."
 
     $PackagesToRemove | ForEach-Object {
         $Package = $_.Trim()
@@ -119,7 +118,7 @@ function Remove-GitInclude {
     $GitConfig = Join-Path $HOME ".gitconfig"
 
     if (-not (Test-Path $GitConfig)) {
-        Gum-StyleFade "Git include already removed."
+        Write-GumStyleFade "Git include already removed."
         return
     }
 
@@ -132,6 +131,7 @@ function Remove-GitInclude {
     foreach ($Line in $Content) {
 
         if ($Line -eq "# >>> dotfiles install >>>") {
+            $Output = $Output | Select-Object -SkipLast 1
             $Skip = $true
             continue
         }
@@ -148,7 +148,7 @@ function Remove-GitInclude {
 
     Set-Content $GitConfig $Output
 
-    Write-Host "Removed $(Gum-Style "Git include")."
+    Write-Host "Removed $(Write-GumStyle "Git include")."
 }
 
 function Remove-StarshipFile {
@@ -156,12 +156,12 @@ function Remove-StarshipFile {
     $StarshipFile = Join-Path $HOME ".config/starship.toml"
 
     if (-not (Test-Path $StarshipFile)) {
-        Gum-StyleFade "Starship file already removed."
+        Write-GumStyleFade "Starship file already removed."
         return
     }
 
     Remove-Item $StarshipFile -ErrorAction SilentlyContinue
-    Write-Host "Removed $(Gum-Style "Starship file")."
+    Write-Host "Removed $(Write-GumStyle "Starship file")."
 }
 
 function Remove-VimPlug {
@@ -169,12 +169,12 @@ function Remove-VimPlug {
     $PlugFile = Join-Path $HOME "vimfiles/autoload/plug.vim"
 
     if (-not (Test-Path $PlugFile)) {
-        Gum-StyleFade "plug.vim already removed."
+        Write-GumStyleFade "plug.vim already removed."
         return
     }
 
     Remove-Item $PlugFile -ErrorAction SilentlyContinue
-    Write-Host "Removed $(Gum-Style "plug.vim file")."
+    Write-Host "Removed $(Write-GumStyle "plug.vim file")."
 }
 
 function Remove-Gum {
@@ -191,15 +191,13 @@ function Remove-Gum {
         return
     }
 
-    Gum-StyleFade "Okay...."
+    Write-GumStyleFade "Okay...."
 
-    # TODO: change to choco uninstall gum if ever Chocolatey gets gum
-    Remove-Item -Recurse -Force (Join-Path $Tools "gum")
-    # choco uninstall gum -y
+    choco uninstall gum -y
     Write-Host ""
 }
 
-function Gum-Style {
+function Write-GumStyle {
 
     param(
         [string] $Text,
@@ -209,7 +207,7 @@ function Gum-Style {
     gum style --foreground "$([string]::IsNullOrEmpty(($Color)) ? 212 : $Color)" "$Text"
 }
 
-function Gum-StyleFade {
+function Write-GumStyleFade {
     
     param(
         [string] $Text,
@@ -225,7 +223,7 @@ function Gum-StyleFade {
 
 function Main {
 
-    Check-Gum
+    Test-Gum
 
     Start-Sleep 3
 
@@ -247,6 +245,9 @@ function Main {
 
     Remove-GitInclude
     Remove-StarshipFile
+    Write-Host ""
+    
+    Remove-Gum
     Write-Host ""
 
     Write-Host "Done!"
