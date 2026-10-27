@@ -63,6 +63,20 @@
     },
 
     // ============================================================
+    // Diff navigation
+    // ============================================================
+    {
+        "key": "ctrl+h",
+        "command": "diffJumper.jumpToOriginal",
+        "when": "textCompareEditorVisible"
+    },
+    {
+        "key": "ctrl+l",
+        "command": "diffJumper.jumpToModified",
+        "when": "textCompareEditorVisible"
+    },
+
+    // ============================================================
     // Insert mode navigation
     // ============================================================
     {
