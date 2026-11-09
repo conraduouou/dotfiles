@@ -33,6 +33,8 @@ function Install-Chocolatey {
             "https://community.chocolatey.org/install.ps1"
         )
     )
+
+    Write-Host ""
 }
 
 function Install-Gum {
@@ -342,7 +344,6 @@ function Write-GumStyleFade {
 function Main {
 
     Install-Chocolatey
-    Write-Host ""
 
     Install-Gum
     Write-Host ""
