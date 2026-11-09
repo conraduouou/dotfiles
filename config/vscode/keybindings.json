@@ -168,12 +168,29 @@
         "command": "runCommands",
         "args": {
             "commands": [
+                "workbench.action.toggleMaximizedPanel",
+                "workbench.action.closeSidebar",
+                "workbench.action.closeAuxiliaryBar",
+            ]
+        },
+        "when": "panelFocus"
+    },
+    {
+        "key": "ctrl+b z",
+        "command": "workbench.action.toggleMaximizedAuxiliaryBar",
+        "when": "auxiliaryBarFocus"
+    },
+    {
+        "key": "ctrl+b z",
+        "command": "runCommands",
+        "args": {
+            "commands": [
                 "workbench.action.closePanel",
                 "workbench.action.closeSidebar",
                 "workbench.action.closeAuxiliaryBar"
             ]
         },
-        "when": "editorTextFocus"
+        "when": "editorTextFocus && !panelFocus && !sideBarFocus && !auxiliaryBarFocus"
     },
     {
         "key": "shift+j",
