@@ -194,8 +194,8 @@ binding_modes:
           - 'shell-exec devenv'
           - 'wm-disable-binding-mode --name launch'
         bindings: ['3']
-      - commands:
-          - 'shell-exec --hide-window code'
+      - commands: 
+          - 'shell-exec --hide-window pwsh -NoProfile -Command "Start-Process Code.exe -Verb RunAs"'
           - 'wm-disable-binding-mode --name launch'
         bindings: ['shift+3']
       - commands:
