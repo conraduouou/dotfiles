@@ -318,8 +318,26 @@ function M.apply(config)
         },
     }
 
+    local copy_mode = nil
+    if wezterm.gui then
+        copy_mode = wezterm.gui.default_key_tables().copy_mode
+
+        table.insert(copy_mode, {
+            key = "d",
+            mods = ctrl,
+            action = act.CopyMode { MoveByPage = 0.5 },
+        })
+
+        table.insert(copy_mode, {
+            key = "u",
+            mods = ctrl,
+            action = act.CopyMode { MoveByPage = -0.5 },
+        })
+    end
+
     -- Repeatable leader mappings.
     config.key_tables = {
+        copy_mode = copy_mode,
         manipulate = {
             -- fine resizing
             {
