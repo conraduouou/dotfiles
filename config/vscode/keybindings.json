@@ -207,19 +207,7 @@
                 "workbench.action.closeAuxiliaryBar"
             ]
         },
-        "when": "editorTextFocus && !panelFocus && !sideBarFocus && !auxiliaryBarFocus"
-    },
-    {
-        "key": "ctrl+b z",
-        "command": "runCommands",
-        "args": {
-            "commands": [
-                "workbench.action.closePanel",
-                "workbench.action.closeSidebar",
-                "workbench.action.closeAuxiliaryBar"
-            ]
-        },
-        "when": "!editorFocus && !panelFocus && !sideBarFocus && !auxiliaryBarFocus"
+        "when": "editorAreaFocus && !panelFocus && !sideBarFocus && !auxiliaryBarFocus"
     },
     {
         "key": "shift+j",
