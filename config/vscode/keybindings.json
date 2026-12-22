@@ -30,6 +30,7 @@
     // ============================================================
     // Buffer switching
     // ============================================================
+    // Inside a text editor (unchanged behaviour)
     {
         "key": "ctrl+shift+h",
         "command": "workbench.action.previousEditor",
@@ -39,6 +40,18 @@
         "key": "ctrl+shift+l",
         "command": "workbench.action.nextEditor",
         "when": "editorFocus"
+    },
+    // Everywhere else: editor tab strip, diff/settings/custom/notebook-level UI.
+    // Excludes the terminal and text inputs (search box, rename box, etc.)
+    {
+        "key": "ctrl+shift+h",
+        "command": "workbench.action.previousEditor",
+        "when": "!editorFocus && !terminalFocus && !inputFocus"
+    },
+    {
+        "key": "ctrl+shift+l",
+        "command": "workbench.action.nextEditor",
+        "when": "!editorFocus && !terminalFocus && !inputFocus"
     },
 
 
