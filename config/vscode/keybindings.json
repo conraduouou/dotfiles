@@ -30,28 +30,22 @@
     // ============================================================
     // Buffer switching
     // ============================================================
+    // Remove default Replace in Files binding (Ctrl+Shift+H)
+    {
+        "key": "ctrl+shift+h",
+        "command": "-workbench.action.replaceInFiles"
+    },
+
     // Inside a text editor (unchanged behaviour)
     {
         "key": "ctrl+shift+h",
         "command": "workbench.action.previousEditor",
-        "when": "editorFocus"
+        "when": "editorAreaFocus"
     },
     {
         "key": "ctrl+shift+l",
         "command": "workbench.action.nextEditor",
-        "when": "editorFocus"
-    },
-    // Everywhere else: editor tab strip, diff/settings/custom/notebook-level UI.
-    // Excludes the terminal and text inputs (search box, rename box, etc.)
-    {
-        "key": "ctrl+shift+h",
-        "command": "workbench.action.previousEditor",
-        "when": "!editorFocus && !terminalFocus && !inputFocus"
-    },
-    {
-        "key": "ctrl+shift+l",
-        "command": "workbench.action.nextEditor",
-        "when": "!editorFocus && !terminalFocus && !inputFocus"
+        "when": "editorAreaFocus"
     },
 
 
